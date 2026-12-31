@@ -1,42 +1,38 @@
-# 天遁地改
+# DD Wayfinder
 
-移動送信時のY座標へ指定値を加算する、Dalamud API 15向けの独立プラグインです。
+ディープダンジョン向けの Dalamud API 15 プラグインです。移動送信データの Y 座標補正と、移動速度の加算を個別に設定できます。両機能とも初期状態では無効です。
 
-## ダウンロード
+## ダウンロードと導入
 
-[GitHub Releases](https://github.com/natukimiyabi23-eng/TentonChikai/releases/latest) から `TentonChikai-v1.0.0.zip` をダウンロードしてください。
+[GitHub Releases](https://github.com/natukimiyabi23-eng/TentonChikai/releases) の `DDWayfinder-v1.1.0.zip` をダウンロードして展開します。Dalamud の開発用プラグインに `DDWayfinder.dll` を登録してください。旧 `YMoveStandalone` を使用している場合は、二重にフックしないよう旧プラグインを無効化してから登録します。
 
-## 導入方法
+ZIP 内の `DDWayfinder.dll`、`DDWayfinder.json`、`DDWayfinder.deps.json`、`images/icon.png` は同じディレクトリ構成のまま置いてください。
 
-1. ZIPを任意のフォルダーへ展開します。
-2. Dalamudの開発用プラグインに、展開した `YMoveStandalone.dll` を登録します。
-3. `/ymove` で設定画面を開きます。
-4. Y補正値を設定してから「機能を有効にする」をオンにします。
+設定画面は `/ddway` で開きます。旧コマンド `/ymove` も使用できます。
 
-初期状態は無効、Y補正値は `0` です。
+## 機能
 
-## 安全制御
+- 通常移動・戦闘移動の送信 Y 座標に指定値を加算
+- ディープダンジョン外、安全地帯、10階区切り、対象コンテンツの B99 終端、階層未取得時の Y 補正停止
+- 魔土器使用や変身中の Y 補正一時停止（AutoPalace からの IPC 要求に対応）
+- 移動速度に 0～5 の値を加算。スライダーと ±1・±0.1 ボタンで調整
+- 最大加速度の切り替え
+- ディープダンジョンまたは PvP で指定の速度変化ステータスを受けている間は、速度加算を停止
 
-「ディープダンジョン安全制御」がオンの場合、次の状態では座標を変更しません。
-
-- ディープダンジョン外
-- 安全地帯
-- 10階ごとの区切り階
-- 対象コンテンツのB99終端
-- 現在階層を取得できない場合
+旧 `YMoveStandalone.json` があり、新しい設定ファイルがない場合、初回起動時に設定値を移します。重複フックを避けるため、有効・無効のスイッチはオフで移行します。旧ファイルは残します。旧 IPC 名 `YMoveStandalone.SuppressFor` も引き続き受け付けます。
 
 ## 注意
 
-- ゲーム更新でシグネチャが変わった場合、プラグインはフックを作らず利用不可になります。
-- I-Ching-GL側の同じ機能と同時に有効化しないでください。
-- 移動送信データを書き換えるため、サーバー補正や切断が起こる可能性があります。
+移動送信データを書き換えるため、サーバー補正や切断が起こる可能性があります。ゲーム更新で関数シグネチャが変わった場合、対応する機能は利用できません。同じ機能を持つ別プラグインとは同時に有効化しないでください。
 
 ## ビルド
 
-`.NET 10 SDK` とDalamudの開発環境が必要です。
+.NET 10 SDK と Dalamud API 15 の開発環境が必要です。
 
 ```powershell
-dotnet build .\YMoveStandalone.csproj --configuration Release
+dotnet build .\DDWayfinder.csproj --configuration Release
 ```
 
-配布用ZIPは `bin\Release\YMoveStandalone\latest.zip` に生成されます。
+配布 ZIP には `bin\Release\` の DLL、JSON、deps.json と `images\icon.png` を含めます。
+
+プラグインアイコンは imagegen で作成しました。

@@ -6,7 +6,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using System;
 using System.Threading;
 
-namespace YMoveStandalone;
+namespace DDWayfinder;
 
 internal sealed unsafe class YMoveService : IDisposable
 {
@@ -19,7 +19,14 @@ internal sealed unsafe class YMoveService : IDisposable
     private delegate nint SendNormalMoveDelegate(nuint a1, nint data, uint a3);
     private delegate nint SendCombatMoveDelegate(nuint a1, nint data, uint a3);
 
+    private readonly IObjectTable objectTable;
+    private readonly PomanderPause pomanderPause = new();
     private readonly Configuration config;
+    internal bool PauseFor(int milliseconds)
+    {
+        if (!config.PauseDuringPomanders || !clientState.IsLoggedIn || !condition[ConditionFlag.InDeepDungeon]) return false;
+        return pomanderPause.Request(milliseconds);
+    }
     private readonly IFramework framework;
     private readonly ICondition condition;
     private readonly IClientState clientState;
@@ -43,13 +50,14 @@ internal sealed unsafe class YMoveService : IDisposable
         ISigScanner sigScanner,
         ICondition condition,
         IClientState clientState,
-        IPluginLog log)
+        IPluginLog log, IObjectTable objectTable)
     {
         this.config = config;
         this.framework = framework;
         this.condition = condition;
         this.clientState = clientState;
         this.log = log;
+        this.objectTable = objectTable;
 
         try
         {
@@ -108,6 +116,12 @@ internal sealed unsafe class YMoveService : IDisposable
 
     internal void RefreshSafetyState()
     {
+        if (config.PauseDuringPomanders && pomanderPause.Active)
+        {
+            canApplyNow = false;
+            SafetyState = "魔土器使用・変身中：補正一時停止";
+            return;
+        }
         if (!config.AutoDeepDungeonSafety)
         {
             CurrentFloor = 0;
@@ -181,6 +195,12 @@ internal sealed unsafe class YMoveService : IDisposable
 
     private void OnFrameworkUpdate(IFramework _)
     {
+        var player = objectTable.LocalPlayer;
+        bool transformed = false;
+        if(clientState.IsLoggedIn && condition[ConditionFlag.InDeepDungeon] && player != null)
+            foreach(var status in player.StatusList)
+                if(status.StatusId == 565){ transformed=true; break; }
+        pomanderPause.UpdateTransformation(transformed);
         var now = DateTime.UtcNow;
         if (now < nextSafetyRefresh)
             return;
@@ -229,6 +249,7 @@ internal sealed unsafe class YMoveService : IDisposable
         return data != 0
             && config.Enabled
             && canApplyNow
+            && (!config.PauseDuringPomanders || !pomanderPause.Active)
             && float.IsFinite(offset)
             && offset != 0f;
     }
