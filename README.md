@@ -4,7 +4,7 @@
 
 ## ダウンロードと導入
 
-[GitHub Releases](https://github.com/natukimiyabi23-eng/TentonChikai/releases) の `DDWayfinder-v1.1.0.zip` をダウンロードして展開します。Dalamud の開発用プラグインに `DDWayfinder.dll` を登録してください。旧 `YMoveStandalone` を使用している場合は、二重にフックしないよう旧プラグインを無効化してから登録します。
+[GitHub Releases](https://github.com/natukimiyabi23-eng/DDWayfinder/releases) の `DDWayfinder-v1.1.1.zip` をダウンロードして展開します。Dalamud の開発用プラグインに `DDWayfinder.dll` を登録してください。旧 `YMoveStandalone` を使用している場合は、二重にフックしないよう旧プラグインを無効化してから登録します。
 
 ZIP 内の `DDWayfinder.dll`、`DDWayfinder.json`、`DDWayfinder.deps.json`、`images/icon.png` は同じディレクトリ構成のまま置いてください。
 

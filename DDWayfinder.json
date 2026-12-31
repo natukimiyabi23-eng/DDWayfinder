@@ -4,7 +4,7 @@
   "InternalName": "DDWayfinder",
   "Punchline": "Y座標補正と移動速度の加算を設定できます。",
   "Description": "ディープダンジョン向けのY座標補正と移動速度の加算を設定できます。初期状態は無効です。設定は /ddway で開きます。",
-  "RepoUrl": "https://github.com/natukimiyabi23-eng/TentonChikai",
+  "RepoUrl": "https://github.com/natukimiyabi23-eng/DDWayfinder",
   "ApplicableVersion": "any",
   "Tags": ["movement", "deep-dungeon", "utility"]
 }
