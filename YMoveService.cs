@@ -39,6 +39,7 @@ internal sealed unsafe class YMoveService : IDisposable
 
     internal bool IsReady => normalMoveHook is not null && combatMoveHook is not null && LastError is null;
     internal bool IsEnabled => normalMoveHook?.IsEnabled == true && combatMoveHook?.IsEnabled == true;
+    internal bool CanApplyNow => canApplyNow;
     internal byte CurrentFloor { get; private set; }
     internal string SafetyState { get; private set; } = "初期化中";
     internal string? LastError { get; private set; }

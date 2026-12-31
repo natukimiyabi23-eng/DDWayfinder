@@ -127,7 +127,8 @@ internal sealed class SpeedService : IDisposable
         LastOriginalSpeed = original;
         try
         {
-            if (!config.SpeedEnabled || !clientState.IsLoggedIn || !float.IsFinite(original))
+            if (!config.SpeedEnabled || !clientState.IsLoggedIn
+                || !condition[ConditionFlag.InDeepDungeon] || !float.IsFinite(original))
                 return original;
 
             var player = objectTable.LocalPlayer;
@@ -153,7 +154,8 @@ internal sealed class SpeedService : IDisposable
     {
         try
         {
-            if (config.SpeedEnabled && config.MaxAcceleration && address != 0)
+            if (config.SpeedEnabled && config.MaxAcceleration
+                && clientState.IsLoggedIn && condition[ConditionFlag.InDeepDungeon] && address != 0)
                 SafeMemory.Write<float>((nint)address + 0x44, 100f);
         }
         catch (Exception exception)

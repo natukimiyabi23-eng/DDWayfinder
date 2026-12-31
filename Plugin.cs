@@ -1,4 +1,6 @@
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Command;
+using Dalamud.Game.Gui.Dtr;
 using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
 using Dalamud.Plugin;
@@ -20,12 +22,17 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ICondition Condition { get; private set; } = null!;
     [PluginService] internal static IClientState ClientState { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IDtrBar DtrBar { get; private set; } = null!;
 
     [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
     private readonly ICallGateProvider<int,bool> pauseGate;
     private readonly ICallGateProvider<int,bool> legacyPauseGate;
     private readonly WindowSystem windowSystem = new("DDWayfinder");
     private readonly ConfigWindow configWindow;
+    private readonly IDtrBarEntry dtrEntry;
+    private DateTime? speedOutsideDeepDungeonSince;
+    private string? lastDtrText;
+    private string? lastDtrTooltip;
 
     internal Configuration Config { get; }
     internal YMoveService Service { get; }
@@ -66,6 +73,17 @@ public sealed class Plugin : IDalamudPlugin
             Config.SpeedEnabled = false;
             Save();
         }
+        dtrEntry = DtrBar.Get("DD Wayfinder Status");
+        dtrEntry.Shown = true;
+        dtrEntry.OnClick = click =>
+        {
+            if (click.ClickType == MouseClickType.Left)
+                SetEnabled(!Service.IsEnabled);
+            else if (click.ClickType == MouseClickType.Right)
+                SetSpeedEnabled(!Speed.IsEnabled);
+        };
+        UpdateDtr();
+        Framework.Update += OnFrameworkUpdate;
     }
 
     public void Dispose()
@@ -73,6 +91,8 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleWindow;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleWindow;
+        Framework.Update -= OnFrameworkUpdate;
+        dtrEntry.Dispose();
         CommandManager.RemoveHandler("/ddway");
         CommandManager.RemoveHandler("/ymove");
         windowSystem.RemoveAllWindows();
@@ -120,6 +140,7 @@ public sealed class Plugin : IDalamudPlugin
         var changed = Service.SetEnabled(enabled);
         Config.Enabled = Service.IsEnabled;
         Save();
+        UpdateDtr();
         return changed;
     }
 
@@ -128,9 +149,66 @@ public sealed class Plugin : IDalamudPlugin
         var changed = Speed.SetEnabled(enabled);
         Config.SpeedEnabled = Speed.IsEnabled;
         Save();
+        UpdateDtr();
         return changed;
     }
 
     private void OnCommand(string _, string __) => ToggleWindow();
     private void ToggleWindow() => configWindow.Toggle();
+
+    private void OnFrameworkUpdate(IFramework _)
+    {
+        UpdateDtr();
+        if (!Speed.IsEnabled)
+        {
+            speedOutsideDeepDungeonSince = null;
+            return;
+        }
+
+        if (ClientState.IsLoggedIn && Condition[ConditionFlag.InDeepDungeon])
+        {
+            speedOutsideDeepDungeonSince = null;
+            return;
+        }
+
+        if (ClientState.IsLoggedIn && Condition[ConditionFlag.BetweenAreas])
+        {
+            speedOutsideDeepDungeonSince = null;
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        speedOutsideDeepDungeonSince ??= now;
+        if (now - speedOutsideDeepDungeonSince.Value < TimeSpan.FromSeconds(2)) return;
+
+        SetSpeedEnabled(false);
+        speedOutsideDeepDungeonSince = null;
+    }
+
+    private void UpdateDtr()
+    {
+        var yOn = Service.IsEnabled;
+        var speedOn = Speed.IsEnabled;
+        var inDeepDungeon = ClientState.IsLoggedIn && Condition[ConditionFlag.InDeepDungeon];
+        var yState = !yOn ? "OFF" : Service.CanApplyNow ? "ON" : "ON(休)";
+        var speedState = !speedOn ? "OFF" : inDeepDungeon ? "ON" : "ON(休)";
+        var text = $"DDW Y:{yState} S:{speedState}";
+        if (text != lastDtrText)
+        {
+            dtrEntry.Text = text;
+            lastDtrText = text;
+        }
+
+        var yDetail = yOn ? Service.SafetyState : "スイッチOFF";
+        var speedDetail = !speedOn ? "スイッチOFF"
+            : inDeepDungeon
+                ? "スイッチON（DD内のみ適用）"
+                : "スイッチON・DD外のため適用停止";
+        var tooltip = $"Y座標補正: {yDetail}\n移動速度: {speedDetail}\n左クリック: Y補正をON/OFF\n右クリック: 移動速度をON/OFF\n設定画面: /ddway";
+        if (tooltip != lastDtrTooltip)
+        {
+            dtrEntry.Tooltip = tooltip;
+            lastDtrTooltip = tooltip;
+        }
+    }
 }
