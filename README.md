@@ -2,7 +2,17 @@
 
 ディープダンジョン向けの Dalamud API 15 プラグインです。移動送信データの Y 座標補正と、移動速度の加算を個別に設定できます。両機能とも初期状態では無効です。
 
-## ダウンロードと導入
+## カスタムプラグインリポジトリから導入
+
+Dalamud の設定で「試験的機能」からカスタムプラグインリポジトリに次の URL を追加し、保存してください。プラグインインストーラーを更新すると、DD Wayfinder をインストールできます。
+
+```text
+https://raw.githubusercontent.com/natukimiyabi23-eng/DDWayfinder/main/pluginmaster.json
+```
+
+この配布リポジトリは v1.2.0 を指定しています。開発用プラグインとして登録した旧版がある場合は、旧版を無効化してから導入してください。
+
+## ZIP から導入
 
 [GitHub Releases](https://github.com/natukimiyabi23-eng/DDWayfinder/releases) の `DDWayfinder-v1.2.0.zip` をダウンロードして展開します。Dalamud の開発用プラグインに `DDWayfinder.dll` を登録してください。旧 `YMoveStandalone` を使用している場合は、二重にフックしないよう旧プラグインを無効化してから登録します。
 

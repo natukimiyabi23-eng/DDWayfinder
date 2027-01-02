@@ -1,0 +1,30 @@
+[
+  {
+    "Author": "wasur / Codex",
+    "Name": "DD Wayfinder",
+    "InternalName": "DDWayfinder",
+    "AssemblyVersion": "1.2.0.0",
+    "Description": "ディープダンジョン向けのY座標補正と移動速度の加算を設定できます。初期状態は無効です。設定は /ddway で開きます。",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/natukimiyabi23-eng/DDWayfinder",
+    "Tags": [
+      "movement",
+      "deep-dungeon",
+      "utility"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Y座標補正と移動速度の加算を設定できます。",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/natukimiyabi23-eng/DDWayfinder/releases/download/v1.2.0/DDWayfinder-v1.2.0.zip",
+    "DownloadLinkUpdate": "https://github.com/natukimiyabi23-eng/DDWayfinder/releases/download/v1.2.0/DDWayfinder-v1.2.0.zip",
+    "DownloadLinkTesting": "https://github.com/natukimiyabi23-eng/DDWayfinder/releases/download/v1.2.0/DDWayfinder-v1.2.0.zip",
+    "IconUrl": "https://raw.githubusercontent.com/natukimiyabi23-eng/DDWayfinder/main/images/icon.png",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1798704029
+  }
+]
